@@ -1,0 +1,326 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────────────
+ * DESIGN TOKENS
+ * Colours are NOT set here. They live in src/content.ts → theme.colors,
+ * are written to --theme-* CSS variables at startup (src/lib/theme.ts)
+ * and exposed to Tailwind below. Use the utilities:
+ *   bg-canvas  text-fg  bg-fg  text-muted  text-accent  text-ink  text-flame
+ *   border-line (cream hairline)   (opacity works: text-fg/80)
+ * ───────────────────────────────────────────────────────────────────── */
+@theme inline {
+  --color-canvas: var(--theme-canvas);
+  --color-fg: var(--theme-fg);
+  --color-muted: var(--theme-muted);
+  --color-accent: var(--theme-accent);
+  --color-ink: var(--theme-ink);
+  --color-flame: var(--theme-flame);
+  --color-line: color-mix(in oklab, var(--theme-fg) 16%, transparent);
+}
+
+@theme {
+  /* Fonts: packages are imported in src/main.tsx */
+  --font-display: "Abril Fatface", ui-serif, Georgia, serif;
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --ease-rise: cubic-bezier(0.16, 0.84, 0.2, 1);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    /* The page's side margin, the same as the first screen's. */
+    --gutter: clamp(20px, 3.4vw, 56px);
+  }
+
+  html {
+    color-scheme: dark;
+    background-color: var(--theme-canvas);
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--theme-canvas);
+    color: var(--theme-fg);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    /* No font-smoothing override: light text on the dark page keeps its full weight on macOS. */
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--theme-accent);
+    color: var(--theme-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--theme-accent);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* ── The one button: a cream pill ("Book a table") ────────────────── */
+@utility pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background-color: var(--theme-fg);
+  color: var(--theme-ink);
+  padding: 11px 19px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition: background-color 0.35s ease;
+  &:hover {
+    background-color: color-mix(in oklab, var(--theme-fg) 86%, var(--theme-flame));
+  }
+}
+@utility pill-large {
+  padding: 15px 26px;
+  font-size: 15px;
+}
+
+/* Fine dotted leader between a dish and its price */
+@utility leader {
+  flex: 1 1 auto;
+  min-width: 1.25rem;
+  height: 2px;
+  margin: 0 0.7em;
+  transform: translateY(-0.22em);
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--theme-fg) 55%, transparent) 0.7px, transparent 1.1px);
+  background-size: 6px 2px;
+  background-repeat: repeat-x;
+  background-position: left center;
+}
+
+/* Side padding that matches the first screen */
+@utility px-gutter {
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+ * FIRST SCREEN: "Cooked over coals."
+ * Ported from the approved mockup. Layers, back to front:
+ *   .plate (photo, slow push-in) → .shade → h1 → .front (bright parts of
+ *   the same photo, clipped to the lower 39 percent, so flame passes in
+ *   front of the letters) → canvas (embers) → nav and .foot
+ * ───────────────────────────────────────────────────────────────────── */
+.hero-fire {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 640px;
+  max-height: 1100px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--theme-canvas);
+  color: var(--theme-fg);
+}
+.hero-fire .plate,
+.hero-fire .front {
+  position: absolute;
+  top: -4%;
+  left: -4%;
+  width: 108%;
+  height: 108%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 64% 58%;
+  animation: hero-push 26s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.hero-fire .front {
+  z-index: 2;
+  pointer-events: none;
+  filter: brightness(0.86) saturate(1.45);
+  clip-path: polygon(0 61%, 100% 61%, 100% 100%, 0 100%);
+}
+@keyframes hero-push {
+  from {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.07) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+.hero-fire .shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--theme-canvas) 66%, transparent) 0%,
+      color-mix(in srgb, var(--theme-canvas) 20%, transparent) 40%,
+      transparent 60%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--theme-canvas) 50%, transparent) 0%,
+      transparent 22%,
+      transparent 70%,
+      color-mix(in srgb, var(--theme-canvas) 70%, transparent) 100%
+    );
+}
+.hero-fire canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+.hero-fire nav {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  padding: 26px var(--gutter);
+  font-size: 13px;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  z-index: 4;
+}
+.hero-fire .brand {
+  font: 400 24px/1 var(--font-display);
+  letter-spacing: 0.01em;
+  margin-right: auto;
+}
+.hero-fire .links {
+  display: flex;
+  gap: 32px;
+  opacity: 0.88;
+}
+.hero-fire .links a {
+  transition: opacity 0.3s ease;
+}
+.hero-fire .links:hover a:not(:hover) {
+  opacity: 0.7;
+}
+.hero-fire h1 {
+  position: absolute;
+  left: clamp(18px, 3.2vw, 52px);
+  top: 13.5%;
+  margin: 0;
+  z-index: 1;
+  font: 400 min(14.4vw, 22.5vh) / 0.86 var(--font-display);
+  letter-spacing: -0.012em;
+  color: var(--theme-fg);
+}
+/* Each line is clipped by its own box for the rise. The mockup's box (0.1em below the line) is
+ * widened to 0.28em so a new headline's descenders (g, p, y) are not cut; the negative margin
+ * grows by the same amount, so the lines sit exactly where the mockup puts them. */
+.hero-fire h1 > span {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0.04em 0.28em 0;
+  margin-bottom: -0.34em;
+}
+.hero-fire h1 > span > span {
+  display: block;
+  transform: translateY(140%);
+  animation: hero-rise 1.3s var(--ease-rise) forwards;
+}
+/* The last line is lit by the fire: cream fading into amber. */
+.hero-fire h1 > span:last-child > span {
+  background: linear-gradient(180deg, var(--theme-fg) 52%, var(--theme-flame) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@keyframes hero-rise {
+  to {
+    transform: translateY(0);
+  }
+}
+.hero-fire .foot {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  z-index: 4;
+}
+.hero-fire .foot p {
+  margin: 0;
+  max-width: 40ch;
+  color: color-mix(in srgb, var(--theme-fg) 92%, transparent);
+}
+.hero-fire .foot .when {
+  text-align: right;
+  color: color-mix(in srgb, var(--theme-fg) 80%, transparent);
+}
+
+@media (max-width: 760px) {
+  .hero-fire .plate,
+  .hero-fire .front {
+    object-position: 43% 62%;
+  }
+  .hero-fire .front {
+    clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
+  }
+  .hero-fire nav {
+    gap: 18px;
+  }
+  .hero-fire .links a:not(:first-child) {
+    display: none;
+  }
+  .hero-fire h1 {
+    font-size: 26.5vw;
+    top: 15%;
+  }
+  .hero-fire .foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 70px 20px 26px;
+    background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--theme-canvas) 84%, transparent) 42%);
+  }
+  .hero-fire .shade {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--theme-canvas) 50%, transparent) 0%,
+      transparent 22%,
+      transparent 58%,
+      color-mix(in srgb, var(--theme-canvas) 88%, transparent) 86%
+    );
+  }
+  .hero-fire .foot .when {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-fire .plate,
+  .hero-fire .front,
+  .hero-fire h1 > span > span {
+    animation: none;
+  }
+  .hero-fire h1 > span > span {
+    transform: none;
+  }
+}

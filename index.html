@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Static copies for search engines and link previews. Keep in sync with `site` in src/content.ts. -->
+    <title>Halden · Cooked over coals</title>
+    <meta
+      name="description"
+      content="Halden is a charcoal kitchen on Quay Street, Harbourside. One bed of coals, no gas, and a menu that changes with the market. Tuesday to Sunday, from 6 pm."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Halden · Cooked over coals" />
+    <meta
+      property="og:description"
+      content="Halden is a charcoal kitchen on Quay Street, Harbourside. One bed of coals, no gas, and a menu that changes with the market. Tuesday to Sunday, from 6 pm."
+    />
+    <meta property="og:image" content="/images/fire.webp" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#050403" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- The first screen's photograph: fetched before the scripts run. Keep in sync with hero.image in src/content.ts. -->
+    <link rel="preload" as="image" href="/images/fire.webp" type="image/webp" fetchpriority="high" />
+    <style>
+      html,
+      body {
+        background: #050403;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
